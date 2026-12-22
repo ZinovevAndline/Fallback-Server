@@ -76,22 +76,25 @@ public class ServerKickListener implements Listener {
 
         ErrorHandler.add(Severity.WARNING, "[KICK] Server " + kickedName + " kicked player " + player.getName() + " for reason: " + reason + " | Group: " + group);
 
-        if (serverType == null || kickedName.equalsIgnoreCase("ReconnectLimbo")) {
-            handleFallback(event, kickedFrom, player, reason, kickedName, group);
-            return;
+        boolean serverStop = ServerStop.matches(event.getReason(), plugin.getProxy().getTranslation("lost_connection"));
+        if (serverType != null && serverType.isReconnect() && !kickedName.equalsIgnoreCase("ReconnectLimbo")) {
+            if (shouldIgnore(reason, BungeeConfig.RECONNECT_IGNORED_REASONS.getStringList())) {
+                player.disconnect(new TextComponent(reason));
+                return;
+            }
+            if (BungeeConfig.RECONNECT_IGNORED_SERVERS.getStringList().contains(kickedName)) {
+                return;
+            }
+            if (serverStop) {
+                handleReconnect(event, player);
+                return;
+            }
         }
 
-        boolean isReconnect = serverType.isReconnect();
-
-        if (isReconnect) {
-            handleReconnect(event, reason, kickedName, player);
-            return;
-        }
-
-        handleFallback(event, kickedFrom, player, reason, kickedName, group);
+        handleFallback(event, kickedFrom, player, reason, kickedName, group, serverStop);
     }
 
-    private void handleFallback(ServerKickEvent event, ServerInfo kickedFrom, ProxiedPlayer player, String reason, String serverName, String group) {
+    private void handleFallback(ServerKickEvent event, ServerInfo kickedFrom, ProxiedPlayer player, String reason, String serverName, String group, boolean serverStop) {
         boolean ignoredServer = BungeeConfig.USE_IGNORED_SERVERS.getBoolean() && BungeeConfig.IGNORED_SERVER_LIST.getStringList().contains(serverName);
 
         if (ignoredServer) {
@@ -131,7 +134,7 @@ public class ServerKickListener implements Listener {
 
         boolean useTitle = BungeeMessages.USE_FALLBACK_TITLE.getBoolean();
 
-        if (useTitle) {
+        if (serverStop && useTitle) {
             plugin.getProxy().getScheduler().schedule(plugin, () -> plugin.getTitleUtil().sendTitle(BungeeMessages.FALLBACK_FADE_IN.getInt(),
                             BungeeMessages.FALLBACK_STAY.getInt(),
                             BungeeMessages.FALLBACK_FADE_OUT.getInt(),
@@ -155,20 +158,7 @@ public class ServerKickListener implements Listener {
         ErrorHandler.add(Severity.INFO, "[FALLBACK] Successfully moved player " + player.getName() + " to " + serverInfo.getName());
     }
 
-    private void handleReconnect(ServerKickEvent event, String reason, String serverName, ProxiedPlayer player) {
-        List<String> ignoredReasons = BungeeConfig.RECONNECT_IGNORED_REASONS.getStringList();
-
-        if (shouldIgnore(reason, BungeeConfig.RECONNECT_IGNORED_REASONS.getStringList())) {
-            player.disconnect(new TextComponent(reason));
-            return;
-        }
-
-        boolean ignoredServer = BungeeConfig.RECONNECT_IGNORED_SERVERS.getStringList().contains(serverName);
-
-        if (ignoredServer) {
-            return;
-        }
-
+    private void handleReconnect(ServerKickEvent event, ProxiedPlayer player) {
         UserConnection userConnection = (UserConnection) player;
         ServerConnection serverConnection = userConnection.getServer();
         ReconnectSession session = new ReconnectSession(userConnection, serverConnection, player.getUniqueId());

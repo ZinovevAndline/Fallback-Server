@@ -7,6 +7,7 @@ import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.md_5.bungee.api.ChatColor;
 import net.md_5.bungee.api.chat.TextComponent;
+import net.md_5.bungee.api.chat.TranslatableComponent;
 import net.md_5.bungee.api.chat.BaseComponent;
 
 public class CheckFallback {
@@ -34,6 +35,17 @@ public class CheckFallback {
         detail.setColor(ChatColor.GOLD);
         detail.setBold(false);
         ban.addExtra(detail);
+        check(!ServerStop.matches(ban, "Lost connection"), "ban");
+        for (String kick : new String[]{"✦ ANDLINE • КИК\nРестарт", "Вы заблокированы\nServer closed",
+                "Kicked by admin", "Кик за спам", "Server restart spam", ""}) {
+            check(!ServerStop.matches(new TextComponent(kick), "Lost connection"), kick);
+        }
+        for (String stop : new String[]{"Server closed", "Server is restarting!", "§eПерезагрузка сервера\nПодождите",
+                "✦ ANDLINE • ПЕРЕЗАГРУЗКА", "Сервер перезапускается...", "Crashed", "Связь потеряна"}) {
+            check(ServerStop.matches(new TextComponent(stop), "Связь потеряна"), stop);
+        }
+        check(ServerStop.matches(new TranslatableComponent("multiplayer.disconnect.server_shutdown"), ""), "shutdown");
+        check(!ServerStop.matches(new TranslatableComponent("multiplayer.disconnect.kicked"), ""), "kick");
         String json = test(ban, "<white>Причина: %reason%", title + body);
         check(json.toLowerCase().contains("#da45ab") && json.contains("gold") && json.contains("bold"), json);
         test(ban, "<gray>Reason: <aqua>%reason%</aqua>", title + body);
