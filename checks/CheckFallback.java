@@ -1,5 +1,6 @@
 package me.candiesjar.fallbackserver.listeners;
 
+import me.candiesjar.fallbackserver.utils.player.ChatUtil;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.bungeecord.BungeeComponentSerializer;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
@@ -41,6 +42,22 @@ public class CheckFallback {
         test(null, "Причина: %reason%", "Причина: Lost Connection");
         test(new TextComponent("Сбой ANDLINE"), "Причина: %reason%", "Причина: Сбой ANDLINE");
         test(new TextComponent("<red>%server%</red>"), "Причина: %reason%", "Причина: <red>%server%</red>");
+        String moved = test(ban, "&fВы были перемещены в &alobby", "Вы были перемещены в lobby");
+        check(moved.contains("green") && moved.contains("white"), moved);
+        test(ban, "&fПричина: %reason%", title + body);
+        test(ban, "&fПричина: &c%reason%", title + body);
+        test(new TextComponent("Рестарт"), "&fПричина: &c%reason%", "Причина: Рестарт");
+        test(new TextComponent("&c<red>"), "&fПричина: %reason%", "Причина: &c<red>");
+        ChatUtil chat = new ChatUtil(null);
+        Component heading = chat.asComponent("&#33E900&lПЕРЕЗАГРУЗКА");
+        String headingJson = GsonComponentSerializer.gson().serialize(heading);
+        check(PlainTextComponentSerializer.plainText().serialize(heading).equals("ПЕРЕЗАГРУЗКА")
+                && headingJson.toLowerCase().contains("#33e900") && headingJson.contains("bold"), headingJson);
+        Component sub = chat.asComponent("&fВы были перемещены в лобби.");
+        check(PlainTextComponentSerializer.plainText().serialize(sub).equals("Вы были перемещены в лобби.")
+                && GsonComponentSerializer.gson().serialize(sub).contains("white"), sub.toString());
+        String mixed = test(ban, "§x§1§2§3§4§5§6Тест &r<green>%server%</green>", "Тест lobby");
+        check(mixed.contains("#123456") && mixed.contains("green"), mixed);
         test(ban, "", "");
         TextComponent gradient = new TextComponent("✦ ANDLINE ");
         for (String hex : new String[]{"#fe1020", "#861080", "#2010fe"}) {

@@ -1,5 +1,6 @@
 package me.candiesjar.fallbackserver.listeners;
 
+import me.candiesjar.fallbackserver.utils.player.TemplateColors;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -40,6 +41,7 @@ final class FallbackMessage {
     }
 
     Component render(String template) {
+        template = TemplateColors.normalize(template);
         if (andline && template.contains("%reason%")) {
             // Avoid inheriting the label's styles or leaving spaces between its closing tags.
             if (LABEL_ONLY.matcher(MINI.stripTags(template).strip()).matches()) return reason;

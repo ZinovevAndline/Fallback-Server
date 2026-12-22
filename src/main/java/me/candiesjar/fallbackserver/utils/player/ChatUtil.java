@@ -46,7 +46,7 @@ public class ChatUtil {
     }
 
     public Component asComponent(String s) {
-        return miniMessage.deserialize(s);
+        return miniMessage.deserialize(TemplateColors.normalize(s));
     }
 
     public void sendList(CommandSender sender, List<String> messages) {
@@ -59,7 +59,7 @@ public class ChatUtil {
     }
 
     public BaseComponent[] asBungeeComponents(String s) {
-        Component component = miniMessage.deserialize(s);
+        Component component = asComponent(s);
         return BungeeComponentSerializer.get().serialize(component);
     }
 
