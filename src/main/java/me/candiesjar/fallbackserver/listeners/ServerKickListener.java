@@ -12,14 +12,13 @@ import me.candiesjar.fallbackserver.enums.Severity;
 import me.candiesjar.fallbackserver.handlers.ErrorHandler;
 import me.candiesjar.fallbackserver.managers.ServerManager;
 import me.candiesjar.fallbackserver.objects.ServerType;
-import me.candiesjar.fallbackserver.objects.text.Placeholder;
+import net.kyori.adventure.audience.Audience;
 import me.candiesjar.fallbackserver.reconnect.ReconnectManager;
 import me.candiesjar.fallbackserver.reconnect.server.ReconnectSession;
 import me.candiesjar.fallbackserver.utils.Utils;
 import me.candiesjar.fallbackserver.utils.player.ChatUtil;
 import net.md_5.bungee.ServerConnection;
 import net.md_5.bungee.UserConnection;
-import net.md_5.bungee.api.ChatColor;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.TextComponent;
 import net.md_5.bungee.api.config.ServerInfo;
@@ -143,11 +142,11 @@ public class ServerKickListener implements Listener {
                     BungeeMessages.FALLBACK_DELAY.getInt(), 0, TimeUnit.SECONDS);
         }
 
-        String plain = ChatColor.stripColor(reason);
-
-        BungeeMessages.KICKED_TO_LOBBY.sendList(player,
-                new Placeholder("server", serverInfo.getName()),
-                new Placeholder("reason", plain));
+        FallbackMessage message = new FallbackMessage(serverInfo.getName(), event.getReason(), reason);
+        Audience audience = plugin.adventure().sender(player);
+        for (String line : chatUtil.getStringList(BungeeMessages.KICKED_TO_LOBBY)) {
+            audience.sendMessage(message.render(line));
+        }
 
         if (plugin.isDebug()) {
             Utils.log("Player: " + player.getName() + " moved to " + serverInfo.getName(), false);
